@@ -1,5 +1,3 @@
-"""Board and rules for a local game of Hex."""
-
 from dataclasses import dataclass
 from enum import Enum
 

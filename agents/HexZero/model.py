@@ -1,25 +1,3 @@
-"""Board-size-agnostic KataGo-style Pre-Activation Global-Pooling SE-ResNet for Hex.
-
-Architecture (~3.13M parameters at 10 blocks x 128 channels, ~6.3 MB in BF16):
-  - Input: Canonical border-padded tensor [B, 3, N+2, N+2]
-      Plane 0: current player stones + Top/Bottom borders
-      Plane 1: opponent stones + Left/Right borders
-      Plane 2: valid N*N interior mask (0 on frame, 1 on interior)
-  - Stem: Conv3x3(3 -> C, pad=1, bias=False)
-  - Trunk: Alternating Standard Pre-Act ResBlocks (blocks 1,3,5,7,9) and
-           Global-Pool FiLM Pre-Act ResBlocks (blocks 2,4,6,8,10) with
-           Interior-Masked Mean(÷N²) + Max pooling for exact 7x7 -> 9x9 -> 11x11 transfer
-  - Trunk Exit: BN(C) -> ReLU
-  - Policy Head: Conv1x1(C->32) -> BN -> ReLU (+ Global Pool Bias) -> Conv1x1(32->1)
-                 -> crop interior [1:-1, 1:-1] -> flatten [B, N*N] -> mask occupied
-  - Value Head:  Conv1x1(C->32) -> BN -> ReLU -> Interior-Masked Mean+Max(64)
-                 -> FC(64->64) -> ReLU -> FC(64->1) -> tanh in [-1, +1]
-  - Aux Win-Chain Head (train-only; skipped when return_aux=False):
-                 Conv1x1(C->1) -> crop interior [1:-1, 1:-1] -> [B, N, N] logits
-"""
-
-from __future__ import annotations
-
 import copy
 from dataclasses import asdict, dataclass
 from typing import Any

@@ -19,7 +19,7 @@ DEFAULT_WEIGHTS = _AGENT_DIR / "hex11_100k.pt"
 DEFAULT_SWAP_BOOK = _AGENT_DIR / "swap_book_11x11.json"
 
 # Cached board geometry per board size N:
-#(neighbors_tuple, transpose_idx_tuple, v_top, v_bot, v_left, v_right)
+# (neighbors_tuple, transpose_idx_tuple, v_top, v_bot, v_left, v_right)
 _GEOMETRY_CACHE: dict[
     int,
     tuple[tuple[tuple[int, ...], ...], tuple[int, ...], int, int, int, int],
@@ -624,7 +624,7 @@ class HexZeroAgent:
 
         max_batch = max(16, self.leaves_per_tree)
         padded = board_size + 2
-        # Pre-populate static border planes + Plane 2 interior mask once
+        # Plane 2 interior mask once
         self._states_tensor = torch.zeros((max_batch, 3, padded, padded), dtype=torch.float32)
         self._states_tensor[:, 0, 0, 1:-1] = 1.0
         self._states_tensor[:, 0, -1, 1:-1] = 1.0
@@ -779,7 +779,7 @@ class HexZeroAgent:
 
         hb, swapped = board_to_fast_hex(board, self.colour)
 
-        # 1. Instant O(1) SwapBook lookup for Turn 1 (Red opening) & Turn 2 (Blue swap/reply)
+        #Instant O(1) SwapBook lookup for Turn 1 (Red opening) & Turn 2 (Blue swap/reply)
         if self.book is not None and self.book.board_size == board.size:
             if turn == 1 and not swapped and hb.ply == 0:
                 r, c = self.book.choose_opening(top_k=self.opening_top_k, rng=self.rng)
@@ -801,7 +801,7 @@ class HexZeroAgent:
                         self._reset_search()
                         return Move(reply[0], reply[1])
 
-        # 2. Instant <0.05 ms tactical checks: 1-move win or 1-move opponent threat block
+        #Instant <0.05 ms tactical checks: 1-move win or 1-move opponent threat block
         win_mv = _find_one_move_connection(hb, hb.current_player)
         if win_mv is not None:
             vr, vc = win_mv // hb.n, win_mv % hb.n
@@ -814,7 +814,7 @@ class HexZeroAgent:
             self._reset_search()
             return Move(vc, vr) if swapped else Move(vr, vc)
 
-        # 3. Batched PUCT MCTS search (early-stopped & time-capped)
+        #Batched PUCT MCTS search (early-stopped & time-capped)
         tau = self.opening_temperature if turn <= self.opening_temp_plies else 0.0
         vr, vc = self._search_with_deadline(hb, temperature=tau, deadline=deadline)
         return Move(vc, vr) if swapped else Move(vr, vc)
